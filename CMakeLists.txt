@@ -101,6 +101,18 @@ snesrecomp_target_sdl(BattletoadsInBattlemaniacsSNESRecomp)
 # hooks; the host is the framework's and improves on a submodule pull.
 # Add TIER2 once this port reads the interpreter-gap manifest after each run.
 snesrecomp_target_desktop_host(BattletoadsInBattlemaniacsSNESRecomp)
+
+# Windows: the Recomp Launcher's "R" (assets/windows/recomp.ico) is the
+# executable's icon -- Explorer, the taskbar and the game window all show it.
+if(WIN32)
+    if(NOT MSVC)
+        enable_language(RC)
+    endif()
+    set(_recomp_icon_rc "${CMAKE_CURRENT_BINARY_DIR}/BattletoadsInBattlemaniacsSNESRecomp_recomp_icon.rc")
+    file(WRITE "${_recomp_icon_rc}.in" "1 ICON \"${CMAKE_SOURCE_DIR}/assets/windows/recomp.ico\"\n")
+    configure_file("${_recomp_icon_rc}.in" "${_recomp_icon_rc}" COPYONLY)
+    target_sources(BattletoadsInBattlemaniacsSNESRecomp PRIVATE "${_recomp_icon_rc}")
+endif()
 # Windows: a window app, so no console opens beside the game; diagnostics go
 # to BattletoadsInBattlemaniacsSNESRecomp.log (src/main.c). -DBT_CONSOLE=ON brings the
 # console back for debugging.
