@@ -34,12 +34,29 @@ The zip is a **setup pack**: it contains the launcher, the recompiler and this
 source tree (with the framework patches already applied), but no game data.
 On first run:
 
-1. Unzip anywhere and start `BattletoadsInBattlemaniacsSNESRecomp.exe`.
-2. Let it download the portable build tools (one time per machine), or point
-   it at a `cmake-clang-v1` zip you already have.
-3. Pick your own `Battletoads in Battlemaniacs (USA).sfc` (CRC32 `617ac925`).
-4. Press **Generate & rebuild**. The playable game is built into `build/` and
-   started; run it from there afterwards.
+1. Unzip anywhere and start `BattletoadsInBattlemaniacsSNESRecomp.exe`: the
+   menu opens.
+2. **CHOOSE ROM FILE**: pick your own `Battletoads in Battlemaniacs (USA).sfc` (CRC32 `617ac925`).
+3. **BUILD THE GAME**. It downloads the portable build tools (one time per
+   machine) and builds the game into `build/`, which takes a few minutes.
+4. **START GAME**. Start the same program to play again.
+
+### The menu
+
+START GAME plays; OPTIONS has the controls (with a controller plugged in,
+START GAME asks who plays), video, sound, hotkeys, system, extras (MSU-1 music)
+and updates. Keyboard, controller and mouse all work. During play
+**Ctrl+L** (or **Select+L3**) pauses the game and goes back to the menu, and
+START GAME continues from the same moment. With SYSTEM > START GAME DIRECTLY
+on, the menu is skipped; hold **Shift** while starting the game to see it.
+
+The launcher described in the rest of this page is still there: SYSTEM >
+**CLASSIC LAUNCHER**, or start the program with `--launcher`. It has the mods
+page and **Generate & rebuild**; if the first build stops, START on that
+screen opens its setup, which can take the build tools from a `cmake-clang-v1`
+zip you already have. Both keep their settings in the same files. The menu's
+source is in `menu/`; it is built with the setup program and shipped in
+`snesmenu\`. Delete that folder and the classic launcher opens instead.
 
 [RecompLauncher](https://recomplauncher.com) can install it too: the release
 carries a `recomplauncher.json`, so the launcher asks for your ROM, builds the
@@ -56,8 +73,8 @@ any graphics card; pick a CRT or upscaler preset there if yours has room.
 Your choice is saved in `config.ini` and kept. The upscalers include
 **ScaleFX** and the neural **NNEDI3** presets.
 
-During play, **Ctrl+L** (or **Select+L3** on a controller) reopens the
-launcher: shader, window scale, volume and controls apply when you press
+When the game was started from the classic launcher, **Ctrl+L** (or
+**Select+L3** on a controller) reopens it: shader, window scale, volume and controls apply when you press
 **Resume**, without restarting the game. **I** cycles the audio interpolation
 between **Gaussian** (the console's own, the default), **Cubic** (crisper
 highs) and **Sinc**; it only changes what you hear, never the game, and the
@@ -70,8 +87,8 @@ System → Display → Graphics.
 
 ### MSU-1 music
 
-The launcher's **Settings** page has an **EXTRAS** card with an **MSU-1
-music** option: it plays an MSU-1 pack, a CD-quality soundtrack, instead of
+OPTIONS > **EXTRAS** in the menu (the **EXTRAS** card on the classic launcher's
+**Settings** page) has an **MSU-1 music** option: it plays an MSU-1 pack, a CD-quality soundtrack, instead of
 the cartridge's music. Press **Browse** and choose the folder holding Conn's
 MSU-1 patch (`btbm_msu.ips`, from his `btbm_msu1_patch.zip`; the SD2SNES
 variant `btbm_msu1_sd2snes.ips` works too) and the pack's `btbm_msu1-0.pcm`
@@ -91,11 +108,11 @@ is loaded, the track starts over from its beginning.
 
 ### Updates
 
-With **Check for updates on start** ticked (the default; on the launcher's main
+With OPTIONS > UPDATES > **CHECK ON START** on (the default; on the classic launcher's main
 screen, next to **Skip launcher on boot**), the game asks GitHub for the latest
 release when it starts and offers to install a newer one. Accepting closes the
 game, downloads the new setup pack, copies it over the install folder and
-reopens the setup window: press **Generate & rebuild**. Nothing is deleted;
+opens the menu again: press **BUILD THE GAME**. Nothing is deleted;
 `build\` (the rebuilt game, save states, `config.ini`, `keybinds.ini`) and
 `rom.cfg` are kept. Untick the box to turn the check off (saved in `update.ini`).
 
@@ -152,6 +169,12 @@ git -C snesrecomp apply ../patches/snesrecomp-x-rom-replace.patch
 git -C snesrecomp apply ../patches/snesrecomp-z-path-brackets.patch
 git -C snesrecomp apply ../patches/snesrecomp-zz-seat-guid.patch
 git -C snesrecomp apply ../patches/snesrecomp-zzz-menu-exit.patch
+git -C snesrecomp apply ../patches/snesrecomp-zzzz-fast-renderer-default.patch
+git -C snesrecomp apply ../patches/snesrecomp-zzzz-pad-labels.patch
+git -C snesrecomp apply ../patches/snesrecomp-zzzz-performance-log.patch
+git -C snesrecomp apply ../patches/snesrecomp-zzzz-raster-journal-rollback.patch
+git -C snesrecomp apply ../patches/snesrecomp-zzzz-runahead-between-frames.patch
+git -C snesrecomp apply ../patches/snesrecomp-zzzz-runahead-wai-latch.patch
 git -C recomp-ui apply ../patches/recomp-ui-host-toggle.patch
 git -C recomp-ui apply ../patches/recomp-ui-x-host-extras.patch
 ```
@@ -169,6 +192,36 @@ Select+L3) keeps the exact moment in `saves/menu_resume.sav`, the game exits
 with code 42, and the menu passes `--resume-state` back on the next start, so
 the player continues from where they were. Started any other way, Ctrl+L
 opens the launcher inside the game, as before.
+
+`snesrecomp-zzzz-fast-renderer-default.patch` makes the optimized picture
+renderer the default when `config.ini` does not name one. Only the file the
+game writes itself had `NewRenderer = 1`; one made by RecompLauncher or by the
+menu had no such line, and the game used the reference renderer, which takes
+over twice the time per picture. `NewRenderer = 0` still selects it.
+
+`snesrecomp-zzzz-pad-labels.patch` names the buttons of the save-state
+browser and of rewind as the player's controller names them. They showed the
+SNES names while the default mapping follows position, so "A LOAD" was the B
+button of an Xbox pad and pressing its A closed the menu. The hints now follow
+the controller (Xbox, PlayStation shapes, Nintendo) and any remapping; without
+a controller they keep the SNES names. What each button does is unchanged.
+
+`snesrecomp-zzzz-performance-log.patch` makes a "the game is slow" report
+answerable. The session log names the graphics card and the settings a frame's
+cost depends on (filter, Run-Ahead, vsync, HD Mode 7, display rate), again when
+one changes, and once a minute gives the fps, the milliseconds per frame spent
+on the game, the picture and the graphics driver, and whether the machine runs
+on battery.
+
+`snesrecomp-zzzz-runahead-wai-latch.patch`, `snesrecomp-zzzz-raster-journal-rollback.patch`
+and `snesrecomp-zzzz-runahead-between-frames.patch` make Run-Ahead work here.
+Run-Ahead plays one to three frames ahead, shows the last one and goes back.
+Going back did not restore that the CPU was waiting for the next picture
+(`WAI`), so with the option on from the start the game stayed on a black
+screen. The second and third restore the renderer's per-line journals and draw
+nothing between the hidden frames, so the picture is the same with Run-Ahead on
+or off. Save states keep their size and format: the wait flag uses a byte that
+was always zero, and older states load as before.
 
 `snesrecomp-nmi-idle-loop-wai.patch` is required for this game, as for the
 Donkey Kong Country ports (the same Rare engine pattern): the NMI handler
