@@ -54,7 +54,7 @@ static const GameDef g_game = {
 static const char *const kTags[] = {"MSU-1"};
 static const GameDef g_game = {
     "BATTLETOADS", "IN BATTLEMANIACS", "BATTLETOADS IN BATTLEMANIACS", "Battletoads in Battlemaniacs Recomp",
-    "BattletoadsInBattlemaniacsSNESRecomp.exe", "mpolizel/BTTSNESRecomp", "0.2.3", 0x617ac925u,
+    "BattletoadsInBattlemaniacsSNESRecomp.exe", "mpolizel/BTTSNESRecomp", "0.2.4", 0x617ac925u,
     2, NULL, NULL, NULL,
     "BT_EXTRAS_INI", BtExtrasConfigureLauncher, kTags, NULL, 0, NULL, NULL,
     {56, 152, 64}, {24, 80, 32}, {72, 120, 64},
