@@ -174,9 +174,9 @@ target_include_directories(BattletoadsInBattlemaniacsSNESRecomp PRIVATE
 
 # Windows: the SNES-style menu (menu/), the program a player sees first. It is
 # built with the setup program and shipped in snesmenu/ -- the player's own
-# rebuild compiles the game only. src/main.c opens it; the launcher above stays
-# reachable from it (SYSTEM > CLASSIC LAUNCHER), from --launcher and from
-# RecompLauncher, and is what opens when snesmenu/ is missing.
+# rebuild compiles the game only. src/main.c opens it, for --launcher and
+# RecompLauncher too; the launcher above opens only when snesmenu/ is missing
+# or SNESRECOMP_CLASSIC=1 is set (the menu sets it when build tools fail).
 if(WIN32 AND SNESRECOMP_SETUP_HOST)
     add_executable(BTMenu WIN32
         menu/menu.c
@@ -184,7 +184,12 @@ if(WIN32 AND SNESRECOMP_SETUP_HOST)
         src/bt_extras.c
         ${SNESRECOMP_ROOT}/runner/src/sha256.c
         ${SNESRECOMP_ROOT}/runner/src/rom_patch.c
-        ${SNESRECOMP_ROOT}/runner/src/crc32.c)
+        ${SNESRECOMP_ROOT}/runner/src/crc32.c
+        # MODS: the framework's own mod catalog code, as the game uses it.
+        menu/mods.cpp
+        ${SNESRECOMP_ROOT}/runner/src/rom_identity.c
+        ${SNESRECOMP_ROOT}/runner/src/sha1.c
+        ${SNESRECOMP_ROOT}/runner/src/mod_runtime.cpp)
     set(_menu_rc "${CMAKE_CURRENT_BINARY_DIR}/BTMenu.rc")
     file(WRITE "${_menu_rc}.in"
         "1 ICON \"${CMAKE_SOURCE_DIR}/assets/windows/recomp.ico\"\n"
