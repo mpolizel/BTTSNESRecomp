@@ -44,6 +44,7 @@
 
 #include "config.h"
 #include "bt_update.h"
+#include "bt_achievements.h"
 #include "bt_extras.h"
 #include <string.h>
 
@@ -179,6 +180,9 @@ static void BtAfterConfig(void)
     BtUpdateCheckOnStart(SNES_GAME_VERSION);
 }
 
+static void BtRomLoaded(const uint8_t *rom, size_t size) { (void)rom; (void)size; BtAchStart(); }
+static void BtAfterFrame(const SnesDesktopHostFrameStats *stats) { (void)stats; BtAchFrame(); }
+
 static const SnesDesktopHostGame kGameHost = {
     .display_name        = "Battletoads in Battlemaniacs",
     .window_title        = "Battletoads in Battlemaniacs",
@@ -192,6 +196,9 @@ static const SnesDesktopHostGame kGameHost = {
     .num_players         = 2,
     .shader_supported    = 1,
     .after_config        = BtAfterConfig,
+    .on_rom_loaded       = BtRomLoaded,
+    .after_run_frame     = BtAfterFrame,
+    .on_shutdown         = BtAchStop,
     /* MSU-1 pack chosen in the launcher, applied in memory: see bt_extras.c. */
     .replace_rom         = BtReplaceRom,
     .on_reset            = BtExtrasOnReset,

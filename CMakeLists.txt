@@ -40,6 +40,7 @@ add_executable(BattletoadsInBattlemaniacsSNESRecomp
     ${SNESRECOMP_RUNNER_SOURCES}
     src/main.c
     src/bt_update.c
+    src/bt_achievements.c
     src/bt_extras.c
     src/host_contract.c
     src/game_rtl.c
@@ -93,6 +94,10 @@ target_compile_definitions(BattletoadsInBattlemaniacsSNESRecomp PRIVATE
     SNES_GAME_TITLE="Battletoads in Battlemaniacs"
 )
 snesrecomp_target_sdl(BattletoadsInBattlemaniacsSNESRecomp)
+
+# Recomp Achievements (RecompLauncher), src/bt_achievements.c.
+add_subdirectory("${CMAKE_SOURCE_DIR}/ext/rl-achievements/sdk" "${CMAKE_BINARY_DIR}/rl_achievements" EXCLUDE_FROM_ALL)
+target_link_libraries(BattletoadsInBattlemaniacsSNESRecomp PRIVATE rl_achievements)
 
 # The desktop host: launcher flow, ROM resolution, config.ini + [KeyMap],
 # window + SDL/OpenGL presenters, audio, gamepads, the save-state browser and
